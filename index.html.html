@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Happiness Chandni</title>
+<style>
+body, html {
+  margin:0; padding:0;
+  width:100%; height:100%;
+  font-family:'Segoe UI', sans-serif;
+  overflow:hidden;
+  color:white;
+  text-align:center;
+  background: linear-gradient(to bottom, #1c1c3c, #4b2c5c);
+  background-size:cover;
+}
+#entry, #mainContent {
+  position:absolute; width:100%; height:100%;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  backdrop-filter: blur(2px);
+}
+#mainContent { display:none; }
+
+.welcomeText {
+  font-size:2.5em;
+  font-weight:bold;
+  background: linear-gradient(90deg,#ffb6c1,#ff69b4,#ffc0cb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: pulse 2s infinite;
+  margin-bottom:20px;
+  text-shadow:0 0 15px rgba(255,182,193,0.7);
+}
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+input {
+  padding:12px; font-size:1.2em; border-radius:15px; border:none;
+  text-align:center; box-shadow:0 0 20px rgba(255,182,193,0.7); outline:none; color:#333;
+}
+input:focus { box-shadow:0 0 30px rgba(255,182,193,1); }
+button {
+  margin-top:15px; padding:12px 25px; border:none; border-radius:25px;
+  background: linear-gradient(45deg,#ffb6c1,#ff69b4);
+  color:white; font-size:1.1em; cursor:pointer;
+  box-shadow:0 0 15px rgba(255,105,180,0.6);
+  transition: all 0.3s ease;
+}
+button:hover {
+  box-shadow:0 0 25px rgba(255,105,180,0.9);
+  transform: scale(1.05);
+}
+.shayari {
+  font-size:1.5em; margin:15px 0; opacity:0;
+  text-shadow:0 0 15px rgba(255,182,193,0.7);
+  transition: opacity 1s ease;
+}
+.heart {
+  position:absolute; color:pink; font-size:20px;
+  animation: float 6s linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) scale(0.5); opacity:0; }
+  50% { opacity:1; }
+  100% { transform: translateY(-10vh) scale(1); opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="ILoveYou.mp3"></audio>
+
+<div id="entry">
+  <div class="welcomeText">Welcome My Happiness ✨</div>
+  <input type="text" id="nameInput" placeholder="Please enter your name">
+  <button onclick="checkName()">Enter</button>
+</div>
+
+<div id="mainContent">
+  <div id="shayariContainer" class="shayari"></div>
+</div>
+
+<script>
+// Final upgraded lyrics with instrumental dots & timings for 4:20 song
+const lyricsData = [
+  {start:0, line:"... … …"}, // intro instrumental
+  {start:10, line:"Welcome My Happiness Chandni ✨"},
+  {start:25, line:"Chandni, your smile lights up my soul like morning sunshine 🌸"},
+  {start:45, line:"Every glance from you melts away all my worries 💖"},
+  {start:65, line:"... … …"}, // instrumental
+  {start:75, line:"Your eyes, deep as the ocean, carry endless magic 🌊"},
+  {start:95, line:"The sparkle in your gaze makes my heart skip a beat 💕"},
+  {start:115, line:"... … …"}, // instrumental
+  {start:125, line:"Your voice is like the sweetest melody ever sung 🎶"},
+  {start:145, line:"Every word you speak is a gentle caress to my heart ✨"},
+  {start:165, line:"... … …"}, // instrumental
+  {start:175, line:"Your face glows brighter than the moonlit sky 🌙"},
+  {start:195, line:"Seeing you is like watching the stars dance in the night ✨"},
+  {start:215, line:"Your heart is pure, kind, and fills my world with love ❤"},
+  {start:235, line:"Every moment with you feels like a dream come true 💖✨"},
+  {start:255, line:"... … …"} // final instrumental before song ends
+];
+
+let currentIndex = 0;
+let typingInterval;
+let audio = document.getElementById('bgMusic');
+let heartsInterval;
+let lyricsActive = true;
+
+function checkName() {
+  const name = document.getElementById('nameInput').value;
+  if(name.toUpperCase() === "CHANDU") {
+    document.getElementById('entry').style.display="none";
+    document.getElementById('mainContent').style.display="flex";
+    audio.play();
+    createHearts();
+    requestAnimationFrame(updateLyrics);
+  } else {
+    alert("Oops! Please enter the correct name.");
+  }
+}
+
+function typeLine(line, callback){
+  const container = document.getElementById('shayariContainer');
+  container.textContent = "";
+  container.style.opacity = 1;
+  let i = 0;
+  const typingSpeed = 120; // slow & readable
+  typingInterval = setInterval(()=>{
+    if(i<line.length){
+      container.textContent += line.charAt(i);
+      i++;
+    } else {
+      clearInterval(typingInterval);
+      if(callback) callback();
+    }
+  }, typingSpeed);
+}
+
+function updateLyrics(){
+  if(!lyricsActive) return;
+  const currentTime = audio.currentTime;
+  if(currentIndex < lyricsData.length){
+    const nextLine = lyricsData[currentIndex];
+    if(currentTime >= nextLine.start){
+      typeLine(nextLine.line);
+      currentIndex++;
+    }
+  }
+  requestAnimationFrame(updateLyrics);
+}
+
+function createHearts(){
+  heartsInterval = setInterval(()=>{
+    const heart = document.createElement('div');
+    heart.className='heart';
+    heart.innerHTML='❤';
+    heart.style.left = Math.random()*100+'vw';
+    heart.style.fontSize = (20 + Math.random()*30)+'px';
+    heart.style.animationDuration = (4 + Math.random()*3)+'s';
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),7000);
+  },800);
+}
+
+audio.addEventListener('ended', ()=>{
+  lyricsActive = false;
+  clearInterval(typingInterval);
+  clearInterval(heartsInterval);
+  const container = document.getElementById('shayariContainer');
+  // Final best friend line
+  typeLine("Chandni, you’re my sunshine, my laughter, my best friend… 💖✨", ()=>{
+    // After 3 sec, ask interactive question
+    setTimeout(()=>{
+      typeLine("So… how did you like it? 😍");
+    },3000);
+  });
+});
+</script>
+
+</body>
+</html>
